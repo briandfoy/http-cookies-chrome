@@ -2,5 +2,6 @@ compile.t
 pod.t
 pod_coverage.t
 _get_rows.t
+guess_path.t
 load.t
 save.t

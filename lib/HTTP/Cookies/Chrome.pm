@@ -65,7 +65,7 @@ using an earlier Chrome, you should use an older version of this module
 
 =item Linux - ~/.config/PRODUCT/PROFILE/Cookies
 
-=item Windows - C:\Users\USER\AppData\Local\PRODUCT\User Data\$profile\Cookies
+=item Windows - C:\Users\USER\AppData\Local\PRODUCT\User Data\PROFILE\Network\Cookies
 
 =back
 
@@ -85,8 +85,20 @@ SHA256 rather than verifying its value if correct, or at least passing
 that on so the user can verify it themselves. This module should do
 either or both of those.
 
-Also, this module has not yet been updated to write it out in the same
-way.
+=head2 Windows
+
+On Windows, C<guess_path> can find the cookies database, but this module
+cannot decrypt the values in it. Chrome on Windows does not use a Chrome
+Safe Storage password. Instead, it depends on the start of the encrypted
+value:
+
+=over 4
+
+=item * C<v10> values use AES-256-GCM with a key that Windows protects. This module does not support that yet.
+
+=item * C<v20> values, starting with Chrome 127, use a key that Chrome deliberately keeps from other programs. This module does not support those.
+
+=back
 
 =cut
 
@@ -96,9 +108,10 @@ use vars qw( $VERSION );
 use constant TRUE  => 1;
 use constant FALSE => 0;
 
-$VERSION = '4.001';
+$VERSION = '4.002';
 
 use DBI;
+use Digest::SHA ();
 
 sub _add_value {
 	my( $self, $key, $value ) = @_;
@@ -361,7 +374,8 @@ sub _insert {
 	# If we have a value and there was a previous encrypted value,
 	# encrypted the current value and blank out the value. Other
 	if( $parts[VALUE] and $rest->{encrypted_value} and $self->_cipher ) {
-		$encrypted_value = $self->_encrypt( $parts[VALUE] );
+		# version 24 puts the SHA-256 of the host key before the value
+		$encrypted_value = $self->_encrypt( Digest::SHA::sha256( $parts[DOMAIN] ) . $parts[VALUE] );
 		$parts[VALUE] = '';
 		}
 
@@ -483,8 +497,8 @@ On Linux, this uses C<secret-tool>, which you might have to install
 separately. Also, some early versions used the hard-coded password
 C<peanut>, and some others may have used C<mock_password>.
 
-I don't know how to do this on Windows. If you know, send a pull request.
-That goes for other systems too.
+This does not work on Windows, which does not use this sort of password.
+If you know how to do this on other systems, send a pull request.
 
 =cut
 
@@ -506,6 +520,9 @@ macOS: F<~/Library/Application Support/Google/Chrome/PROFILE/Cookies>
 
 Linux: F<~/.config/google-chrome/PROFILE/Cookies>
 
+Windows: F<%LOCALAPPDATA%\Google\Chrome\User Data\PROFILE\Network\Cookies>,
+or the same path without F<Network> for older versions
+
 =cut
 
 sub guess_path {
@@ -515,6 +532,10 @@ sub guess_path {
 	my $path_to_cookies = do {
 		   if( $^O eq 'darwin' ) { "$ENV{HOME}/Library/Application Support/Google/Chrome/$profile/Cookies" }
 		elsif( $^O eq 'linux'  ) { "$ENV{HOME}/.config/google-chrome/$profile/Cookies" }
+		elsif( $^O eq 'MSWin32' ) {
+			my $dir = "$ENV{LOCALAPPDATA}/Google/Chrome/User Data/$profile";
+			-e "$dir/Network/Cookies" ? "$dir/Network/Cookies" : "$dir/Cookies";
+			}
 		};
 
 	return unless -e $path_to_cookies;
@@ -818,8 +839,8 @@ There are many ways that this module can approve.
 inherit from it, but it might be time to completely dump it even if
 we keep the interface.
 
-2. Some Windows people can fill in the Windows details for C<guess_password>
-and C<guess_path>.
+2. Some Windows people can fill in the Windows details for decrypting
+C<v10> values.
 
 3. As in (2), systems that aren't Linux or macOS can fill in their details.
 

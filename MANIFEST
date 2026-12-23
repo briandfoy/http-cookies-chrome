@@ -11,6 +11,7 @@ README.pod
 SECURITY.md
 t/_get_rows.t
 t/compile.t
+t/guess_path.t
 t/lib/TestUtils.pm
 t/load.t
 t/pod.t

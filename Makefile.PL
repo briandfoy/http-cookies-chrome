@@ -85,6 +85,7 @@ my %WriteMakefile = (
 		'Crypt::Rijndael' => '0',
 		'DBD::SQLite'     => '1.32',
 		'DBI'             => '0',
+		'Digest::SHA'     => '0',
 		'HTTP::Cookies'   => '0',
 		'PBKDF2::Tiny'    => '0',
 		'POSIX'           => '0',

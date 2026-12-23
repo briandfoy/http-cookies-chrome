@@ -24,6 +24,19 @@ subtest 'new jar' => sub {
 	isa_ok $jar2, class();
 	};
 
+subtest 'values survive the round trip' => sub {
+	my( $before, $after ) = map { values_in( $_ ) } $jar, $jar2;
+	ok( scalar keys %$before, 'there are cookies to compare' );
+	is_deeply( $after, $before, 'saved values match the originals' );
+	};
+
+sub values_in {
+	my( $jar ) = @_;
+	my %values;
+	$jar->scan( sub { $values{ join ' ', @_[4,3,1] } = $_[2] } );
+	\%values;
+	}
+
 done_testing();
 
 

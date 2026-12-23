@@ -1,5 +1,13 @@
 Revision history for Perl module HTTP::Cookies::Chrome
 
+4.002 Not Released
+	* save now adds the SHA-256 of the host key to encrypted values, as
+	version 24 expects. Before this, those values lost their first 32
+	bytes when the saved file was loaded again.
+	* guess_path now works on Windows (#14)
+	* document that encrypted values are not supported on Windows (#14)
+	* Digest::SHA is now a prerequisite
+
 4.001 2026-09-10T04:59:54Z
 	* minimum perl version is now v5.12 because DBI raised its minimum verison
 	* versions below 4.x should still work with older DBI, so you may
