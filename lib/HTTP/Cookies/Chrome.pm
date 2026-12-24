@@ -96,7 +96,7 @@ value:
 
 =item * C<v10> values use AES-256-GCM with a key that Windows protects. This module does not support that yet.
 
-=item * C<v20> values, starting with Chrome 127, use a key that Chrome deliberately keeps from other programs. This module does not support those.
+=item * C<v20> values, starting with Chrome 127, use a key that Chrome deliberately keeps from other programs. This module does not support those. Google explains this in L<https://security.googleblog.com/2024/07/improving-security-of-chrome-cookies-on.html>.
 
 =back
 
